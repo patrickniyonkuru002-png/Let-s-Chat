@@ -9,7 +9,7 @@ import ResetPassword from './pages/ResetPassword';
 import Messages from './pages/Messages';
 import Search from './pages/Search';
 import Settings from './pages/Settings';
-import Notifications from './pages/Notifications';
+import Notifications from './pages/notifications';
 import Help from './pages/Help';
 import ProtectedRoute from './components/ProtectedRoute';
 import Sidebar from './components/Sidebar';
