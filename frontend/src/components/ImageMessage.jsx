@@ -10,14 +10,14 @@ const ImageMessage = ({ url, mime, mine }) => {
     <>
       <div className={`media-message ${mine ? 'mine' : ''}`}>
         {isVideo ? (
-          <video src={full} className="media-video" controls playsInline preload="metadata" />
+          <video src={full} className="media-video" controls playsInline preload="none" />
         ) : (
-          <img src={full} alt="attachment" className="media-image" onClick={() => setExpanded(true)} />
+          <img src={full} alt="attachment" className="media-image" loading="lazy" decoding="async" onClick={() => setExpanded(true)} />
         )}
       </div>
       {expanded && !isVideo && (
         <div className="media-lightbox" onClick={() => setExpanded(false)}>
-          <img src={full} alt="expanded" className="media-lightbox-img" />
+          <img src={full} alt="expanded" className="media-lightbox-img" decoding="async" />
         </div>
       )}
     </>

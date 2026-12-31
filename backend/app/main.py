@@ -3,6 +3,7 @@ import os
 from datetime import datetime
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, UploadFile, File, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
 from jose import jwt
@@ -46,6 +47,7 @@ except Exception as _e:
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 Base.metadata.create_all(bind=engine)
 app = FastAPI(title="Let's Chat API", version="2.0.0", redirect_slashes=False)
+app.add_middleware(GZipMiddleware, minimum_size=700)
 
 app.add_middleware(
     CORSMiddleware,

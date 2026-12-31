@@ -14,6 +14,8 @@ const VoiceBubble = ({ src, duration, mine }) => {
     const build = async () => {
       try {
         if (!src || !src.startsWith('data:')) return;
+        const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType)) return;
         const base64 = src.split(',')[1];
         const bin = atob(base64);
         const len = bin.length;
