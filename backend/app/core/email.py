@@ -1,18 +1,50 @@
+import json
 import smtplib
+import urllib.error
+import urllib.request
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from app.core.config import SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD
+from app.core.config import EMAIL_FROM, RESEND_API_KEY, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD
 
 # How long codes are valid — keep in sync with auth.py
 CODE_EXPIRY_SECONDS = 120
 
 
 def _send(to_email: str, subject: str, text: str) -> None:
-    """Internal helper — sends a plain-text email via Gmail SMTP."""
+    """Send through Resend's HTTPS API, with SMTP available on paid Render plans."""
+    if RESEND_API_KEY:
+        sender = EMAIL_FROM or "onboarding@resend.dev"
+        body = json.dumps({
+            "from": sender,
+            "to": [to_email],
+            "subject": subject,
+            "text": text,
+        }).encode("utf-8")
+        request = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=body,
+            headers={
+                "Authorization": f"Bearer {RESEND_API_KEY}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                if response.status < 200 or response.status >= 300:
+                    raise RuntimeError(f"Email provider returned HTTP {response.status}")
+            print(f"[email] Sent to {to_email}: {subject}")
+            return
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            print(f"[email] Resend rejected message (HTTP {exc.code}): {detail}")
+            raise RuntimeError("Email provider rejected the message") from exc
+        except Exception as exc:
+            print(f"[email] Resend delivery failed: {exc}")
+            raise RuntimeError("Email delivery failed") from exc
+
     if not SMTP_USER or not SMTP_PASSWORD:
-        print("[email] SMTP not configured — skipping send")
-        print(f"[email] Would have sent to {to_email}: {subject}")
-        return
+        raise RuntimeError("Set RESEND_API_KEY (recommended) or SMTP credentials")
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
@@ -30,12 +62,9 @@ def _send(to_email: str, subject: str, text: str) -> None:
             server.login(SMTP_USER, SMTP_PASSWORD)
             server.send_message(msg)
         print(f"[email] Sent to {to_email}: {subject}")
-    except smtplib.SMTPAuthenticationError as e:
-        print(f"[email] AUTH FAILED for {SMTP_USER}: {e}")
-        print("[email] → You probably used your Gmail password, not an App Password.")
-        print("[email] → Regenerate at https://myaccount.google.com/apppasswords")
     except Exception as e:
-        print(f"[email] Failed to send to {to_email}: {e}")
+        print(f"[email] SMTP delivery failed: {e}")
+        raise RuntimeError("Email delivery failed") from e
 
 
 def send_signup_code(to_email: str, code: str) -> None:

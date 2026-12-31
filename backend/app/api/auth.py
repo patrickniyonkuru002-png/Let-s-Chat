@@ -1,3 +1,4 @@
+import os
 import secrets
 from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException
@@ -96,8 +97,13 @@ def signup(data: UserSignup, db: Session = Depends(get_db)):
         "avatar": data.avatar or DEFAULT_AVATAR,
     }
 
-    send_signup_code(email, code)
-    print(f"\n[SIGNUP CODE for {email}]: {code}\n")
+    try:
+        send_signup_code(email, code)
+    except Exception as exc:
+        pending_signups_db.pop(email, None)
+        raise HTTPException(status_code=502, detail="Could not send the verification email. Try again later.") from exc
+    if os.getenv("APP_ENV", "development").lower() != "production":
+        print(f"\n[SIGNUP CODE for {email}]: {code}\n")
 
     return {
         "message": "Verification code sent. Check your email and enter it below.",
@@ -116,8 +122,12 @@ def resend_signup_code(data: dict):
     pending_signups_db[email]["code"] = code
     pending_signups_db[email]["expires"] = datetime.utcnow() + timedelta(seconds=120)
 
-    send_signup_code(email, code)
-    print(f"\n[RESENT SIGNUP CODE for {email}]: {code}\n")
+    try:
+        send_signup_code(email, code)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="Could not send the verification email. Try again later.") from exc
+    if os.getenv("APP_ENV", "development").lower() != "production":
+        print(f"\n[RESENT SIGNUP CODE for {email}]: {code}\n")
 
     return {"message": "A fresh verification code has been sent."}
 
