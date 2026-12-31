@@ -1,0 +1,12 @@
+backend/venv/
+frontend/node_modules/
+__pycache__/
+*.py[cod]
+backend/uploads/
+backend/.env
+frontend/.env
+**/key.pem
+**/cert.pem
+*.db
+*.sqlite
+*.sqlite3
