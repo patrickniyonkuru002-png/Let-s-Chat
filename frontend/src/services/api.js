@@ -1,6 +1,7 @@
 const configuredApiUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '');
 const PROTOCOL = window.location.protocol === 'https:' ? 'https' : 'http';
-const BASE_URL = configuredApiUrl || `${PROTOCOL}://${window.location.hostname}:5000`;
+const LOCAL_API_URL = `${PROTOCOL}://${window.location.hostname}:5000`;
+const BASE_URL = configuredApiUrl || (import.meta.env.PROD ? 'https://let-s-chat-7vyz.onrender.com' : LOCAL_API_URL);
 const API_URL = `${BASE_URL}/api`;
 
 const getToken = () => localStorage.getItem('token');

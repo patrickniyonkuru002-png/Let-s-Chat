@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 
 const getWsBase = () => {
   const configured = import.meta.env.VITE_API_URL?.replace(/\/$/, '');
-  if (configured) return `${configured.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:')}/ws`;
-  const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-  return `${proto}://${window.location.hostname}:5000/ws`;
+  const local = `${window.location.protocol === 'https:' ? 'https' : 'http'}://${window.location.hostname}:5000`;
+  const base = configured || (import.meta.env.PROD ? 'https://let-s-chat-7vyz.onrender.com' : local);
+  if (base) return `${base.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:')}/ws`;
 };
 
 export default function useSocket(onEvent) {

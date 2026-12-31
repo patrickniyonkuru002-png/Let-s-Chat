@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { IconPlay, IconPause, IconSearch, IconX, IconMusic } from './Icons';
 
 const API_PROTOCOL = window.location.protocol === 'https:' ? 'https' : 'http';
-const API_BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, '') || `${API_PROTOCOL}://${window.location.hostname}:5000`;
+const API_BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, '') || (import.meta.env.PROD ? 'https://let-s-chat-7vyz.onrender.com' : `${API_PROTOCOL}://${window.location.hostname}:5000`);
 const API_URL = `${API_BASE}/api`;
 
 const MAX_CLIP_SEC = 20;
