@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { IconPlay, IconPause, IconSearch, IconX, IconMusic } from './Icons';
 
 const API_PROTOCOL = window.location.protocol === 'https:' ? 'https' : 'http';
-const API_URL = `${API_PROTOCOL}://${window.location.hostname}:5000/api`;
+const API_BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, '') || `${API_PROTOCOL}://${window.location.hostname}:5000`;
+const API_URL = `${API_BASE}/api`;
 
 const MAX_CLIP_SEC = 20;
 const SEARCH_TIMEOUT_MS = 20000;

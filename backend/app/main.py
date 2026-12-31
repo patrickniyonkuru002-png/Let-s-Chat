@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from jose import jwt
 from sqlalchemy.orm import Session
 
-from app.core.config import ALGORITHM, FRONTEND_URL, SECRET_KEY, UPLOAD_DIR
+from app.core.config import ALGORITHM, APP_ENV, CORS_ORIGINS, FRONTEND_URL, SECRET_KEY, UPLOAD_DIR
 from app.db.database import Base, engine, SessionLocal
 from app.models import User, Message, ConversationParticipant
 from app.api.auth import router as auth_router, get_current_user
@@ -49,8 +49,8 @@ app = FastAPI(title="Let's Chat API", version="2.0.0", redirect_slashes=False)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=APP_ENV == "production",
     allow_methods=["*"],
     allow_headers=["*"],
 )

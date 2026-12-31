@@ -1,6 +1,7 @@
+const configuredApiUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '');
 const PROTOCOL = window.location.protocol === 'https:' ? 'https' : 'http';
-const API_URL = `${PROTOCOL}://${window.location.hostname}:5000/api`;
-const BASE_URL = `${PROTOCOL}://${window.location.hostname}:5000`;
+const BASE_URL = configuredApiUrl || `${PROTOCOL}://${window.location.hostname}:5000`;
+const API_URL = `${BASE_URL}/api`;
 
 const getToken = () => localStorage.getItem('token');
 

@@ -3,6 +3,10 @@ import react from '@vitejs/plugin-react'
 import fs from 'fs'
 import path from 'path'
 
+const keyPath = path.resolve(__dirname, 'key.pem')
+const certPath = path.resolve(__dirname, 'cert.pem')
+const localHttps = fs.existsSync(keyPath) && fs.existsSync(certPath)
+
 export default defineConfig({
   plugins: [react()],
   server: {
@@ -10,9 +14,6 @@ export default defineConfig({
     port: 5173,
     allowedHosts: true,
     hmr: false,   // ← stops reloading other devices
-    https: {
-      key: fs.readFileSync(path.resolve(__dirname, 'key.pem')),
-      cert: fs.readFileSync(path.resolve(__dirname, 'cert.pem')),
-    },
+    ...(localHttps ? { https: { key: fs.readFileSync(keyPath), cert: fs.readFileSync(certPath) } } : {}),
   },
 })

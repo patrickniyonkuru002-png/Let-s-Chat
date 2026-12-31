@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 
 const getWsBase = () => {
+  const configured = import.meta.env.VITE_API_URL?.replace(/\/$/, '');
+  if (configured) return `${configured.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:')}/ws`;
   const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
   return `${proto}://${window.location.hostname}:5000/ws`;
 };
