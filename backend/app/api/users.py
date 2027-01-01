@@ -50,6 +50,27 @@ def search_users(
     return {"users": [user_to_response(u, db) for u in users]}
 
 
+@router.get("/directory")
+def list_user_directory(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """List registered accounts with only the fields needed by the people directory."""
+    users = db.query(User).order_by(User.username.asc()).all()
+    return {
+        "count": len(users),
+        "users": [
+            {
+                "id": user.id,
+                "username": user.username,
+                "full_name": user.full_name,
+                "avatar": user.avatar,
+            }
+            for user in users
+        ],
+    }
+
+
 @router.get("/followers")
 def get_followers(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     follows = db.query(Follow).filter(Follow.following_id == current_user.id).all()

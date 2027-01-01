@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { messageAPI, notificationAPI } from '../services/api';
-import { IconChat, IconSettings, IconSearch, IconBell, IconInfo } from './Icons';
+import { IconChat, IconSettings, IconSearch, IconBell, IconInfo, IconUsers } from './Icons';
 import { DEFAULT_AVATAR } from '../utils/defaultAvatar';
 import Logo from './Logo';
-import usePushNotifications from '../hooks/usePushNotifications';
 
 const isActiveRecently = (ts) => {
   if (!ts) return false;
@@ -17,9 +16,6 @@ const Sidebar = () => {
   const [notifCount, setNotifCount] = useState(0);
   const [user, setUser] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
-
-  // Push notifications — properly called inside the component
-  const push = usePushNotifications();
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth <= 768);
@@ -72,6 +68,7 @@ const Sidebar = () => {
   const navItems = [
     { path: '/messages', label: 'Chats', Icon: IconChat, badge: unread },
     { path: '/search', label: 'Search', Icon: IconSearch },
+    { path: '/people', label: 'People', Icon: IconUsers },
     { path: '/notifications', label: 'Notifications', Icon: IconBell, badge: notifCount },
     { path: '/help', label: 'Help', Icon: IconInfo },
     { path: '/settings', label: 'Settings', Icon: IconSettings },
@@ -110,23 +107,6 @@ const Sidebar = () => {
           </NavLink>
         ))}
 
-        {/* Enable notifications button — only shows if push is supported and not yet subscribed */}
-        {push.supported && !push.subscribed && (
-          <button
-            type="button"
-            className="nav-item"
-            onClick={push.requestAndSubscribe}
-            title={push.error || 'Enable notifications'}
-            style={{ background: 'transparent', border: 'none', cursor: 'pointer', width: '100%' }}
-          >
-            <span className="nav-icon" style={{ color: '#0095f6' }}>
-              <IconBell width={20} height={20} />
-            </span>
-            <span className="nav-label" style={{ color: '#0095f6' }}>
-              Enable notifications
-            </span>
-          </button>
-        )}
       </nav>
       {user && (
         <div className="sidebar-user" onClick={() => navigate('/settings')} title="Open settings">

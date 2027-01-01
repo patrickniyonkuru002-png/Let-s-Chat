@@ -6,6 +6,28 @@ const API_URL = `${BASE_URL}/api`;
 
 const getToken = () => localStorage.getItem('token');
 
+const readableError = (value) => {
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value)) {
+    return value.map((item) => {
+      if (typeof item === 'string') return item;
+      if (item && typeof item === 'object') {
+        const message = item.msg || item.message || item.detail;
+        const location = Array.isArray(item.loc) ? item.loc.filter((part) => typeof part === 'string').join('.') : '';
+        if (typeof message === 'string') return location ? `${location}: ${message}` : message;
+        return JSON.stringify(item);
+      }
+      return String(item);
+    }).join('; ');
+  }
+  if (value && typeof value === 'object') {
+    if (typeof value.message === 'string') return value.message;
+    if (typeof value.detail === 'string') return value.detail;
+    try { return JSON.stringify(value); } catch { return 'The server returned an unreadable error.'; }
+  }
+  return value == null ? '' : String(value);
+};
+
 const request = async (endpoint, options = {}) => {
   const token = getToken();
   const headers = { 'Content-Type': 'application/json', ...options.headers };
@@ -27,7 +49,12 @@ const request = async (endpoint, options = {}) => {
     throw new Error('Session expired. Please log in again.');
   }
 
-  if (!response.ok) throw new Error(data.detail || data.message || 'Something went wrong');
+  if (!response.ok) {
+    const message = readableError(data.detail) || readableError(data.message) || `Request failed (${response.status})`;
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
+  }
   return data;
 };
 
@@ -48,6 +75,7 @@ export const userAPI = {
   getUser: (id) => request(`/users/${id}`, { method: 'GET' }),
   updateProfile: (data) => request('/users/profile', { method: 'PUT', body: JSON.stringify(data) }),
   searchUsers: (q) => request(`/users/search?q=${encodeURIComponent(q)}`, { method: 'GET' }),
+  listDirectory: () => request('/users/directory', { method: 'GET' }),
   follow: (id) => request(`/users/follow/${id}`, { method: 'POST' }),
   unfollow: (id) => request(`/users/follow/${id}`, { method: 'DELETE' }),
   getFollowers: () => request('/users/followers', { method: 'GET' }),

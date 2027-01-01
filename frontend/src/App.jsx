@@ -8,6 +8,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import Messages from './pages/Messages';
 import Search from './pages/Search';
+import People from './pages/People';
 import Settings from './pages/Settings';
 import Notifications from './pages/notifications';
 import Help from './pages/Help';
@@ -41,6 +42,7 @@ function App() {
           <Route path="/messages" element={<AppLayout><Messages /></AppLayout>} />
           <Route path="/notifications" element={<AppLayout><Notifications /></AppLayout>} />
           <Route path="/search" element={<AppLayout><Search /></AppLayout>} />
+          <Route path="/people" element={<AppLayout><People /></AppLayout>} />
           <Route path="/help" element={<AppLayout><Help /></AppLayout>} />
           <Route path="/settings" element={<AppLayout><Settings onLogout={handleLogout} /></AppLayout>} />
         </Route>
